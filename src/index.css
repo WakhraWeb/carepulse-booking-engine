@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+@theme {
+  /* 1. Custom Font setup (Yeh aap ke font ko pooray project mein activate kar dega) */
+  --font-comfortaa: "Comfortaa", cursive;
+  --font-Nunito: "Nunito", sans-serif;
+  --font-playfair: "Playfair Display", serif;
+  /* 2. Custom Colors setup (Tailwind style mein colors variables) */
+  --color-bg-primary: #fdc435;
+  --color-text-dark: #25282b;
+  --color-text-muted: #828282;
+  --color-text-nav: #25282b;
+  --color-bg-white: #f9faff;
+  --color-bg-gray: #333333;
+}
