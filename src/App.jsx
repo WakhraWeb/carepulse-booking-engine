@@ -84,12 +84,13 @@ export default function App() {
               )}
 
               {currentStep === 3 && (
-                <Step3ContactInfo
-                  formData={formData}
-                  onUpdate={updateFormData}
-                  errors={errors}
-                />
-              )}
+  <Step3ContactInfo
+    formData={formData}
+    updateFormData={updateFormData}
+    errors={errors}
+    onNext={handleNext}
+  />
+)}
 
               {currentStep === 4 && (
                 <Step4Confirmation formData={formData} />
