@@ -1,58 +1,92 @@
 import React from "react";
+import { Clock, Calendar as CalendarIcon } from "lucide-react";
 import { TIME_SLOTS } from "../../data/bookingData";
-import { Calendar as CalendarIcon, Clock } from "lucide-react";
 
-export default function Step2DateTime({ date, timeSlot, onUpdate, errors }) {
-    // Get today's date formatted for min date attribute (YYYY-MM-DD)
-    const today = new Date().toISOString().split("T")[0];
+export default function Step2DateTime({
+    date = "",
+    timeSlot = "",
+    onUpdate = () => { },
+    errors = {},
+}) {
+    // Single handler for selecting a time slot
+    const handleSlotSelect = (selectedSlot) => {
+        onUpdate({ timeSlot: selectedSlot });
+    };
+
+    // Keyboard navigation (Arrow keys + Enter/Space)
+    const handleSlotKeyDown = (e, index) => {
+        const total = TIME_SLOTS.length;
+        let nextIndex = index;
+
+        if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            handleSlotSelect(TIME_SLOTS[index]);
+            return;
+        } else if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+            e.preventDefault();
+            nextIndex = (index + 1) % total;
+        } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+            e.preventDefault();
+            nextIndex = (index - 1 + total) % total;
+        } else {
+            return; // Ignore other keys
+        }
+
+        // Update state with the newly focused time slot
+        handleSlotSelect(TIME_SLOTS[nextIndex]);
+
+        // Focus the newly selected button DOM element
+        const buttons = e.currentTarget.parentElement?.querySelectorAll("button");
+        if (buttons && buttons[nextIndex]) {
+            buttons[nextIndex].focus();
+        }
+    };
 
     return (
         <div className="space-y-6">
             <div>
-                <h2 className="text-xl sm:text-2xl font-bold text-gray-900">Choose Date & Time</h2>
+                <h2 className="text-xl font-bold text-gray-900">Select Date & Time</h2>
                 <p className="text-sm text-gray-500 mt-1">
-                    Select an available date and time slot for your appointment.
+                    Pick a convenient date and time slot for your appointment.
                 </p>
             </div>
 
-            {/* Date Picker Input */}
-            <div className="space-y-2">
-                <label className="block text-sm font-medium text-gray-700 flex items-center gap-2">
-                    <CalendarIcon className="w-4 h-4 text-blue-600" />
-                    Select Appointment Date
+            {/* Date Input */}
+            <div>
+                <label className="text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
+                    <CalendarIcon className="w-4 h-4 text-blue-600" /> Choose Date
                 </label>
                 <input
                     type="date"
-                    min={today}
                     value={date}
                     onChange={(e) => onUpdate({ date: e.target.value })}
-                    className={`w-full p-3 rounded-xl border bg-white text-gray-900 focus:outline-none focus:ring-2 transition-all ${errors.date
-                            ? "border-red-300 focus:ring-red-500"
-                            : "border-gray-200 focus:border-blue-600 focus:ring-blue-500/20"
+                    className={`w-full p-3 rounded-lg border text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-1 ${errors?.date ? "border-red-500 bg-red-50/20" : "border-gray-300"
                         }`}
                 />
-                {errors.date && <p className="text-xs text-red-500 font-medium">{errors.date}</p>}
+                {errors?.date && (
+                    <p className="text-xs text-red-500 mt-1">{errors.date}</p>
+                )}
             </div>
 
-            {/* Time Slots Grid */}
-            <div className="space-y-2 pt-2">
-                <label className="block text-sm font-medium text-gray-700 flex items-center gap-2">
-                    <Clock className="w-4 h-4 text-blue-600" />
-                    Select Available Time Slot
+            {/* Time Slots */}
+            <div>
+                <label className="text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
+                    <Clock className="w-4 h-4 text-blue-600" /> Available Time Slots
                 </label>
 
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                    {TIME_SLOTS.map((slot) => {
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3" role="radiogroup" aria-label="Available Time Slots">
+                    {TIME_SLOTS.map((slot, index) => {
                         const isSelected = timeSlot === slot;
 
                         return (
                             <button
                                 key={slot}
                                 type="button"
-                                onClick={() => onUpdate({ timeSlot: slot })}
-                                className={`p-3 text-sm font-medium rounded-xl border transition-all text-center ${isSelected
-                                        ? "border-blue-600 bg-blue-600 text-white shadow-md shadow-blue-500/20"
-                                        : "border-gray-200 bg-white text-gray-700 hover:border-gray-300 hover:bg-gray-50"
+                                onClick={() => handleSlotSelect(slot)}
+                                onKeyDown={(e) => handleSlotKeyDown(e, index)}
+                                className={`py-2.5 px-3 rounded-lg border text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 ${isSelected
+                                    ? "border-blue-600 bg-blue-600 text-white shadow-sm"
+                                    : "border-gray-200 text-gray-700 hover:border-gray-300 bg-white"
                                     }`}
                             >
                                 {slot}
@@ -60,8 +94,8 @@ export default function Step2DateTime({ date, timeSlot, onUpdate, errors }) {
                         );
                     })}
                 </div>
-                {errors.timeSlot && (
-                    <p className="text-xs text-red-500 font-medium mt-1">{errors.timeSlot}</p>
+                {errors?.timeSlot && (
+                    <p className="text-xs text-red-500 mt-2">{errors.timeSlot}</p>
                 )}
             </div>
         </div>

@@ -19,35 +19,40 @@ export function useBookingForm() {
   const prevStep = () => setCurrentStep((prev) => Math.max(prev - 1, 1));
 
   const updateFormData = (fields) => {
-    setFormData((prev) => ({ ...prev, ...fields }));
-    // Clear error for updated field
+    setFormData((prev) => {
+      const updatedData = { ...prev, ...fields };
+      return updatedData;
+    });
+
+    // Clear specific field errors when user inputs data
     setErrors((prev) => {
-      const updated = { ...prev };
-      Object.keys(fields).forEach((key) => delete updated[key]);
-      return updated;
+      const updatedErrors = { ...prev };
+      Object.keys(fields).forEach((key) => delete updatedErrors[key]);
+      return updatedErrors;
     });
   };
 
-  const validateStep = (step) => {
+  const validateStep = (step, data = formData) => {
     const newErrors = {};
 
-    if (step === 1 && !formData.selectedService) {
+    if (step === 1 && !data.selectedService) {
       newErrors.selectedService = "Please select a service to continue.";
     }
 
     if (step === 2) {
-      if (!formData.date) newErrors.date = "Please select a booking date.";
-      if (!formData.timeSlot) newErrors.timeSlot = "Please choose a time slot.";
+      if (!data.date) newErrors.date = "Please select a booking date.";
+      if (!data.timeSlot) newErrors.timeSlot = "Please choose a time slot.";
     }
 
     if (step === 3) {
-      if (!formData.fullName.trim())
+      if (!data.fullName || !data.fullName.trim()) {
         newErrors.fullName = "Full name is required.";
-      if (!formData.email.trim() || !/\S+@\S+\.\S+/.test(formData.email)) {
+      }
+      if (!data.email || !/\S+@\S+\.\S+/.test(data.email)) {
         newErrors.email = "Please enter a valid email address.";
       }
-      if (!formData.phone.trim() || formData.phone.length < 10) {
-        newErrors.phone = "Valid phone number required.";
+      if (!data.phone || data.phone.trim().length < 10) {
+        newErrors.phone = "Valid phone number (min 10 digits) required.";
       }
     }
 
@@ -56,9 +61,16 @@ export function useBookingForm() {
   };
 
   const handleNext = () => {
-    if (validateStep(currentStep)) {
+    const isValid = validateStep(currentStep, formData);
+    if (isValid) {
       nextStep();
     }
+  };
+
+  const resetForm = () => {
+    setFormData(INITIAL_FORM_DATA);
+    setErrors({});
+    setCurrentStep(1);
   };
 
   return {
@@ -69,5 +81,6 @@ export function useBookingForm() {
     handleNext,
     prevStep,
     setCurrentStep,
+    resetForm,
   };
 }

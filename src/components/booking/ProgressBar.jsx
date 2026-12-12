@@ -23,13 +23,13 @@ export default function ProgressBar({ currentStep }) {
                             <div className="flex flex-col items-center z-10">
                                 <div
                                     className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-bold text-sm transition-all duration-300 ${isCompleted
-                                            ? "bg-blue-600 text-white shadow-md shadow-blue-500/20"
-                                            : isCurrent
-                                                ? "bg-blue-600 text-white ring-4 ring-blue-100 shadow-md"
-                                                : "bg-gray-100 text-gray-400 border border-gray-200"
+                                        ? "bg-blue-600 text-white shadow-md shadow-blue-500/20"
+                                        : isCurrent
+                                            ? "bg-blue-600 text-white ring-4 ring-blue-100 shadow-md"
+                                            : "bg-gray-100 text-gray-400 border border-gray-200"
                                         }`}
                                 >
-                                    {isCompleted ? <Check className="w-5 h-5 stroke-[3]" /> : step.id}
+                                    {isCompleted ? <Check className="w-5 h-5 stroke-3" /> : step.id}
                                 </div>
                                 {/* Step Title Label */}
                                 <span

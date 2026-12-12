@@ -8,19 +8,23 @@ export default function Step4Confirmation({ formData }) {
     const CLINIC_WHATSAPP_NUMBER = "1234567890"; // Replace with real business number
 
     // Dynamic WhatsApp Query Message Generator
-    const generateWhatsAppLink = () => {
-        const textMessage = `*New Appointment Request - CarePulse* 🏥
-----------------------------------
-📌 *Service:* ${selectedService?.title}
-💰 *Price:* $${selectedService?.price}
-📅 *Date:* ${date}
-⏰ *Time:* ${timeSlot}
-----------------------------------
-👤 *Patient Name:* ${fullName}
-📞 *Phone:* ${phone}
-${notes ? `📝 *Notes:* ${notes}` : ""}
-----------------------------------
-Please confirm my appointment slot.`;
+     const generateWhatsAppLink = () => {
+        const textMessage = [
+            "*New Appointment Request - CarePulse*",
+            "",
+            `Service: ${selectedService?.title || ""}`,
+            `Price: $${selectedService?.price ?? 0}`,
+            `Date: ${date || ""}`,
+            `Time: ${timeSlot || ""}`,
+            "",
+            `Patient Name: ${fullName || ""}`,
+            `Phone: ${phone || ""}`,
+            notes ? `Notes: ${notes}` : null,
+            "",
+            "Please confirm my appointment slot.",
+        ]
+            .filter((line) => line !== null)
+            .join("\n");
 
         const encodedMessage = encodeURIComponent(textMessage);
         return `https://wa.me/${CLINIC_WHATSAPP_NUMBER}?text=${encodedMessage}`;

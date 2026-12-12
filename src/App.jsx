@@ -48,7 +48,15 @@ export default function App() {
       </header>
 
       {/* Main Content Area */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (currentStep < 4) {
+            handleNext();
+          }
+        }}
+        className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8"
+      >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
           {/* Main Booking Form Card */}
@@ -57,7 +65,7 @@ export default function App() {
             <ProgressBar currentStep={currentStep} />
 
             {/* Dynamic Step Rendering */}
-            <div className="mt-6 min-h-[360px]">
+            <div className="mt-6 min-h-90">
               {currentStep === 1 && (
                 <Step1ServiceSelect
                   selectedService={formData.selectedService}
@@ -104,9 +112,8 @@ export default function App() {
 
               {currentStep < 4 && (
                 <button
-                  type="button"
-                  onClick={handleNext}
-                  className="flex items-center gap-2 px-6 py-2.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl transition-all shadow-md shadow-blue-500/20 ml-auto"
+                  type="submit"
+                  className="flex items-center gap-2 px-6 py-2.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl transition-all shadow-md shadow-blue-500/20 ml-auto focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2"
                 >
                   Next Step <ArrowRight className="w-4 h-4" />
                 </button>
@@ -120,7 +127,7 @@ export default function App() {
           </div>
 
         </div>
-      </main>
+      </form>
 
       {/* Footer */}
       <footer className="bg-white border-t border-gray-200 py-4 mt-auto">
